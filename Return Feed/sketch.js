@@ -8,12 +8,14 @@ let safeTime = 5; // number of seconds before trace increases, set to 5 seconds
 let traceRate = 4; // rate at which trace increases, set to 4% per second
 let anomalyActive = false; // whether an anomaly is present, starts false
 let anomalyRoom = -1; // index of the room with an anomaly, starts at -1 (no anomaly)
-let anomalyTime =  0; // time since the last anomaly appeared or was cleared, starts at 0
+let anomalyTime = 0; // time since the last anomaly appeared or was cleared, starts at 0
 let anomalyInterval = 10; // time between anomalies, set to 10 seconds
 let anomalyDuration = 15; // seconds before an anomaly is missed, set to 15
 let correctReports = 0; // number of correct anomaly reports, starts at 0
 let incorrectReports = 0; // number of incorrect anomaly reports, starts at 0 
 let missedReports = 0; // number of missed anomaly reports, starts at 0
+let shiftTime = 120; // length of the security shift in seconds, set to 120 seconds
+let gameState = "playing"; // game state variable, starts as "playing"
 
 function setup() // setup function
 { 
@@ -26,6 +28,16 @@ function setup() // setup function
 function draw() // draw function
 { 
    
+  // check if the game is over
+
+  if (gameState !== "playing") // if the game state is not "playing"
+  {
+
+    drawEnding(); // draw the ending screen
+    return; // exit the draw function
+
+  }
+
   // calculate the time spent watching the current camera
 
   cameraTime += deltaTime / 1000; // increment camera time by deltaTime in seconds
@@ -35,13 +47,9 @@ function draw() // draw function
   if (cameraTime > safeTime) // if camera time exceeds safe time
   {
 
-    trace += traceRate * (deltaTime / 1000); // increment trace by traceRate in seconds
+    trace += traceRate * (deltaTime / 1000); // increment trace according to elapsed time
 
   }
-
-  // prevent trace from exceeding 100
-
-  trace = constrain(trace, 0, 100); // constrain trace between 0 and 100
 
   // calculate time until the next anomaly
 
@@ -56,13 +64,13 @@ function draw() // draw function
 
   }
 
- // check if an active anomaly has been missed
+  // check if an active anomaly has been missed
 
   if (anomalyActive === true && anomalyTime >= anomalyDuration) // if an anomaly is active and anomaly time exceeds or equals anomaly duration
   {
 
     missedReports++; // increment missed reports
-    trace += 18; // increase trace by 15%
+    trace += 25; // increase trace by 25%
 
     clearAnomaly(); // clear the anomaly
 
@@ -72,29 +80,62 @@ function draw() // draw function
 
   trace = constrain(trace, 0, 100); // constrain trace between 0 and 100
 
+  // decrease the remaining shift time
+
+  shiftTime -= deltaTime / 1000; // decrement shift time by deltaTime in seconds
+
+  shiftTime = max(shiftTime, 0); // prevent shift time from going below 0
+
+  // check if the player has been detected
+
+  if (trace >= 100) // if trace exceeds or equals 100
+  {
+
+    gameState = "detected"; // set game state to "detected"
+
+  }
+
+  // check if the player has completed their shift
+
+  else if (shiftTime <= 0) // if shift time is less than or equal to 0
+  {
+
+    gameState = "complete"; // set game state to "complete"
+
+  }
+
   background(15, 15, 15); // set background colour
 
   // game title
   
-  fill (240); // set fill colour
+  fill(240); // set fill colour
   textSize(width * 0.025); // set text size
   textAlign(LEFT, TOP); // set text alignment
-  text ("RETURN FEED", width * 0.02, height * 0.04); // draw title
+  text("RETURN FEED", width * 0.02, height * 0.04); // draw title
+
+  // display remaining shift time
+
+  fill(240); // set fill colour
+  textSize(width * 0.015); // set text size
+  textAlign(RIGHT, TOP); // set text alignment
+
+  text("TIME REMAINING: " + ceil(shiftTime) + "s",
+       width * 0.98, height * 0.04); // draw remaining shift time
 
   // sidebar
 
   noStroke(); // no stroke
-  fill (25, 25, 25); // set fill colour
-  rect (width * 0.02, height * 0.15, width * 0.23, height * 0.8) // draw sidebar
+  fill(25, 25, 25); // set fill colour
+  rect(width * 0.02, height * 0.15, width * 0.23, height * 0.8); // draw sidebar
 
   // security shift instructions
 
-  fill (240); // set fill colour
+  fill(240); // set fill colour
   textAlign(LEFT, TOP); // set text alignment
   textSize(width * 0.015); // set text size
   text("SECURITY SHIFT 04", width * 0.04, height * 0.2); // draw security shift instructions
 
-  fill (180); // set fill colour
+  fill(180); // set fill colour
 
   textSize(width * 0.012); // set text size
   text("Monitor the facility.", width * 0.04, height * 0.24); // draw security shift instructions
@@ -102,18 +143,18 @@ function draw() // draw function
 
   // camera feed area
 
-  fill (40, 40, 40); // set fill colour
+  fill(40, 40, 40); // set fill colour
   rect(width * 0.27, height * 0.15, width * 0.71, height * 0.62); // draw camera feed area
 
   // current camera name
 
-  fill (240); // set fill colour
+  fill(240); // set fill colour
   textSize(width * 0.015); // set text size
   text(rooms[selectedCamera], width * 0.28, height * 0.17); // draw selected camera
 
   // camera buttons
 
-  for (let i =0 ; i < rooms.length; i++) // loop through rooms array
+  for (let i = 0; i < rooms.length; i++) // loop through rooms array
   { 
     
     let button = getCameraButton(i); // get camera button
@@ -121,20 +162,20 @@ function draw() // draw function
     if (i === selectedCamera) // if button is selected
     { 
     
-      fill (130, 40, 40); // set fill colour for selected button
+      fill(130, 40, 40); // set fill colour for selected button
 
     }
 
     else // if button is not selected
     {
 
-      fill (50, 50, 50); // set fill colour for unselected button
+      fill(50, 50, 50); // set fill colour for unselected button
 
     }
 
     rect(button.x, button.y, button.w, button.h); // draw camera button
 
-    fill (240); // set fill colour for room name text
+    fill(240); // set fill colour for room name text
     textSize(width * 0.015);
     textAlign(CENTER, CENTER); // set text alignment
 
@@ -146,31 +187,31 @@ function draw() // draw function
 
   // trace meter text
 
-  fill (240); // set fill colour
+  fill(240); // set fill colour
   textSize(width * 0.015); // set text size
   textAlign(LEFT, TOP); // set text alignment
   text("TRACE: " + floor(trace) + "%", 
         width * 0.04, height * 0.72); // draw trace meter text
 
   // trace meter background
-  fill (50); // set fill colour
+  fill(50); // set fill colour
   rect(width * 0.04, height * 0.77,
        width * 0.19, height * 0.035); // draw trace meter background
   
   // trace meter foreground
-  fill (180, 40, 40); // set fill colour
-  rect (width * 0.04, height * 0.77,
+  fill(180, 40, 40); // set fill colour
+  rect(width * 0.04, height * 0.77,
         width * 0.19 * (trace / 100), height * 0.035); // draw trace meter foreground
 
-  //report anomaly button
+  // report anomaly button
 
   let reportButton = getReportButton(); // get report button
 
-  fill (130, 40, 40); // set fill colour
+  fill(130, 40, 40); // set fill colour
   rect(reportButton.x, reportButton.y, 
       reportButton.w, reportButton.h); // draw report button
 
-  fill (240); // set fill colour for report button text
+  fill(240); // set fill colour for report button text
   textSize(width * 0.02); // set text size
   textAlign(CENTER, CENTER); // set text alignment
   
@@ -183,21 +224,29 @@ function draw() // draw function
 function keyPressed() // key pressed function
 { 
 
-  if (key === '1') // if key 1 is pressed
+  if (gameState !== "playing") // if game state is not "playing"
+  {
+
+    return; // terminate this function
+
+  }
+
+
+  if (key === "1") // if key 1 is pressed
   { 
 
     switchCamera(0); // set selected camera to corridor
 
   } 
   
-  else if (key === '2') // if key 2 is pressed
+  else if (key === "2") // if key 2 is pressed
   { 
     
     switchCamera(1); // set selected camera to storage
 
   }
 
-  else if (key === '3') // if key 3 is pressed
+  else if (key === "3") // if key 3 is pressed
   { 
     
     switchCamera(2); // set selected camera to dormitory
@@ -237,23 +286,27 @@ function getReportButton() // get report button function
 function mousePressed() // mouse pressed function
 {
 
+  if (gameState !== "playing") // if game state is not "playing"
+  {
+
+    return; // terminate this function
+
+  }
+
   for (let i = 0; i < rooms.length; i++) // loop through rooms array
   {
 
     let button = getCameraButton(i); // get camera button
     
-    if 
-
-      (mouseX > button.x &&
-      mouseX < button.x + button.w &&
-      mouseY > button.y &&
-      mouseY < button.y + button.h) // if the mouse is within the camera button's boundaries
-
-      {
+    if (mouseX > button.x &&
+        mouseX < button.x + button.w &&
+        mouseY > button.y &&
+        mouseY < button.y + button.h) // if the mouse is within the camera button's boundaries
+    {
         
         switchCamera(i); // set selected camera to the clicked button's index
 
-      }
+    }
 
   }
 
@@ -273,7 +326,7 @@ function mousePressed() // mouse pressed function
 function switchCamera(i) // switch camera function
 {
 
-  // check if the player is selecting a different caamera
+  // check if the player is selecting a different camera
 
   if (selectedCamera !== i) // if the selected camera is not the same as the clicked button's index
   {
@@ -328,6 +381,44 @@ function reportAnomaly() // report anomaly function
 
   }
 
+  trace = constrain(trace, 0, 100); // constrains trace to between 0 and 100
+
+  if (trace >= 100) // if trace is greater than or equal to 100
+  {
+
+    gameState = "detected"; // set game state to "detected"
+
+  }
+
+}
+
+function drawEnding() // draw ending function
+{
+
+  background(15, 15, 15); // set background colour
+
+  textAlign(CENTER, CENTER); // set text alignment
+  textSize(width * 0.035); // set text size
+
+  if (gameState === "detected") // if game state is "detected"
+  {
+
+    fill(180, 40, 40); // set fill
+
+    text("OPERATOR IDENTIFIED", 
+          width * 0.5, height * 0.4); // bad ending text
+          
+  }
+
+  else if (gameState === "complete") // if game state is "complete"
+  {
+
+    fill(240); // set fill
+
+    text("SHIFT COMPLETE",
+          width * 0.5, height * 0.4); // good ending text
+
+  }
 }
 
 function windowResized() // window resize function 

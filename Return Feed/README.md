@@ -1,6 +1,6 @@
 # RETURN FEED
 
-GitHub Repository:
+GitHub Repository: https://github.com/chloeemcarthur/MA1805-Assignment2
 Playable Game:
 
 # PROJECT OVERVIEW
