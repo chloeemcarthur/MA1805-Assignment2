@@ -3,6 +3,17 @@
 let rooms = ["Corridor", "Storage", "Dormitory"]; // rooms array
 let selectedCamera = 0; // selected camera variable, starts on corridor
 let trace = 0; // trace variable, starts at 0
+let cameraTime = 0; // time spent watching the current camera, starts at 0
+let safeTime = 5; // number of seconds before trace increases, set to 5 seconds
+let traceRate = 4; // rate at which trace increases, set to 4% per second
+let anomalyActive = false; // whether an anomaly is present, starts false
+let anomalyRoom = -1; // index of the room with an anomaly, starts at -1 (no anomaly)
+let anomalyTime =  0; // time since the last anomaly appeared or was cleared, starts at 0
+let anomalyInterval = 10; // time between anomalies, set to 10 seconds
+let anomalyDuration = 15; // seconds before an anomaly is missed, set to 15
+let correctReports = 0; // number of correct anomaly reports, starts at 0
+let incorrectReports = 0; // number of incorrect anomaly reports, starts at 0 
+let missedReports = 0; // number of missed anomaly reports, starts at 0
 
 function setup() // setup function
 { 
@@ -15,6 +26,52 @@ function setup() // setup function
 function draw() // draw function
 { 
    
+  // calculate the time spent watching the current camera
+
+  cameraTime += deltaTime / 1000; // increment camera time by deltaTime in seconds
+
+  // increase trace if the camera has been watched for too long
+  
+  if (cameraTime > safeTime) // if camera time exceeds safe time
+  {
+
+    trace += traceRate * (deltaTime / 1000); // increment trace by traceRate in seconds
+
+  }
+
+  // prevent trace from exceeding 100
+
+  trace = constrain(trace, 0, 100); // constrain trace between 0 and 100
+
+  // calculate time until the next anomaly
+
+  anomalyTime += deltaTime / 1000; // increment anomaly time by deltaTime in seconds
+
+  // spawn an anomaly if there is no anomaly active
+
+  if (anomalyActive === false && anomalyTime >= anomalyInterval) // if no anomaly is active and anomaly time exceeds or equals anomaly interval
+  {
+
+    spawnAnomaly(); // spawn an anomaly
+
+  }
+
+ // check if an active anomaly has been missed
+
+  if (anomalyActive === true && anomalyTime >= anomalyDuration) // if an anomaly is active and anomaly time exceeds or equals anomaly duration
+  {
+
+    missedReports++; // increment missed reports
+    trace += 18; // increase trace by 15%
+
+    clearAnomaly(); // clear the anomaly
+
+    console.log("Anomaly missed! Total missed reports: " + missedReports); // log missed report to console
+
+  }
+
+  trace = constrain(trace, 0, 100); // constrain trace between 0 and 100
+
   background(15, 15, 15); // set background colour
 
   // game title
@@ -129,21 +186,21 @@ function keyPressed() // key pressed function
   if (key === '1') // if key 1 is pressed
   { 
 
-    selectedCamera = 0; // set selected camera to corridor
+    switchCamera(0); // set selected camera to corridor
 
   } 
   
   else if (key === '2') // if key 2 is pressed
   { 
     
-    selectedCamera = 1; // set selected camera to storage
+    switchCamera(1); // set selected camera to storage
 
   }
 
   else if (key === '3') // if key 3 is pressed
   { 
     
-    selectedCamera = 2; // set selected camera to dormitory
+    switchCamera(2); // set selected camera to dormitory
 
   }
 
@@ -190,13 +247,84 @@ function mousePressed() // mouse pressed function
       (mouseX > button.x &&
       mouseX < button.x + button.w &&
       mouseY > button.y &&
-      mouseY < button.y + button.h) 
+      mouseY < button.y + button.h) // if the mouse is within the camera button's boundaries
 
       {
         
-        selectedCamera = i; // set selected camera to the clicked button's index
+        switchCamera(i); // set selected camera to the clicked button's index
 
       }
+
+  }
+
+  let reportButton = getReportButton(); // get report button
+
+  if (mouseX > reportButton.x &&
+      mouseX < reportButton.x + reportButton.w &&
+      mouseY > reportButton.y &&
+      mouseY < reportButton.y + reportButton.h) // if the mouse is within the report button's boundaries
+  {
+
+    reportAnomaly(); // report anomaly 
+
+  }
+}
+
+function switchCamera(i) // switch camera function
+{
+
+  // check if the player is selecting a different caamera
+
+  if (selectedCamera !== i) // if the selected camera is not the same as the clicked button's index
+  {
+
+    selectedCamera = i; // set selected camera to the clicked button's index
+    cameraTime = 0; // reset camera time to 0
+
+  }
+
+}
+
+function spawnAnomaly() // spawn anomaly function
+{
+
+  anomalyRoom = floor(random(rooms.length)); // select a random room for the anomaly
+  anomalyActive = true; // set anomaly active to true
+  anomalyTime = 0; // reset anomaly time to 0 
+  console.log("Anomaly detected in: " + rooms[anomalyRoom]); // log anomaly detection to console
+
+}
+
+function clearAnomaly() // clear anomaly function
+{
+
+  anomalyActive = false; // set anomaly active to false
+  anomalyRoom = -1; // reset anomaly room to -1 (no anomaly)
+  anomalyTime = 0; // reset anomaly time to 0
+
+}
+
+function reportAnomaly() // report anomaly function
+{
+
+  // check if an anomaly is active and if the selected camera matches the anomaly room
+
+  if (anomalyActive === true && selectedCamera === anomalyRoom) // if an anomaly is active and the selected camera matches the anomaly room
+  {
+
+    correctReports++; // increment correct reports
+    trace -= 12; // decrease trace by 12%
+    clearAnomaly(); // clear the anomaly
+
+    console.log("Correct anomaly report! Total correct reports: " + correctReports); // log correct report to console
+
+  }
+
+  else
+  {
+
+    incorrectReports++; // increment incorrect reports
+    trace += 20; // increase trace by 20%
 
   }
 
