@@ -9,6 +9,8 @@ RETURN FEED is a psychological horror game developed using JavaScript and p5.js,
 
 The player assumes the role of a security operator monitoring three surveillance camers within an abandonded facility. Their objecgive is to identify and report anomalies whilst managing their TRACE level. Prolonged observation and reporting anomalies incorrectly increase TRACE, gradually exposing the player to an unknown threat.
 
+The player must complete a 120-second shift without allowing their TRACE level to reach 100%. The game has two endings based on their performance.
+
 ## CONCEPT AND INSPIRATION
 
 I wanted to explore the relationship between the observer and the observed. While internet users actively observe digital content, their own behaviour is simultaneously subject to monitoring and data collection.
@@ -29,8 +31,10 @@ If developed further, I would introduce additional anomalies, more complex envir
 
 ## CONTROLS
 
+- Click BEGIN SHIFT to start.
 - Mouse 1 or number keys 1-3: switch camera.
 - Mouse 1: report anomalies.
+- Click RESTART SHIFT to restart the game.
 
 ## CREDITS
 
