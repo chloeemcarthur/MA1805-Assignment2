@@ -15,7 +15,7 @@ let correctReports = 0; // number of correct anomaly reports, starts at 0
 let incorrectReports = 0; // number of incorrect anomaly reports, starts at 0 
 let missedReports = 0; // number of missed anomaly reports, starts at 0
 let shiftTime = 120; // length of the security shift in seconds, set to 120 seconds
-let gameState = "playing"; // game state variable, starts as "playing"
+let gameState = "start"; // game state variable, starts as "playing"
 
 function setup() // setup function
 { 
@@ -28,6 +28,16 @@ function setup() // setup function
 function draw() // draw function
 { 
    
+  // display the start screen before the game begins
+
+  if (gameState === "start")
+  {
+
+    drawStartScreen(); // draw start screen
+    return; // terminate this function
+
+  }
+
   // check if the game is over
 
   if (gameState !== "playing") // if the game state is not "playing"
@@ -272,12 +282,12 @@ function getCameraButton(i) // get camera button function
 function getReportButton() // get report button function
 {
 
-  return {
+  return { 
 
     x: width * 0.27,
     y: height * 0.81,
     w: width * 0.71,
-    h: height * 0.14
+    h: height * 0.14 // returns an object with x, y, width, and height properties for the report button
 
   };
 
@@ -288,6 +298,18 @@ function mousePressed() // mouse pressed function
 
   if (gameState !== "playing") // if game state is not "playing"
   {
+
+    let restartButton = getRestartButton();
+
+    if (mouseX > restartButton.x &&
+        mouseX < restartButton.x + restartButton.w &&
+        mouseY > restartButton.y &&
+        mouseY < restartButton.y + restartButton.h) // if the mouse is within the restart button's boundaries
+    {
+      
+      restartGame(); // restart the game
+
+    }
 
     return; // terminate this function
 
@@ -419,6 +441,104 @@ function drawEnding() // draw ending function
           width * 0.5, height * 0.4); // good ending text
 
   }
+
+  // draw restart button
+
+  let restartButton = getRestartButton(); 
+
+  fill(130, 40, 40); // set fill
+
+  rect(restartButton.x, restartButton.y,
+       restartButton.w, restartButton.h); // draw restart button
+  
+  fill(240) // set fill
+  textSize(width * 0.015);
+  textAlign(CENTER,CENTER);
+
+  text("RESTART SHIFT",
+        restartButton.x + restartButton.w / 2,
+        restartButton.y + restartButton.h / 2);
+
+}
+
+function restartGame() // restart game function
+{
+
+  selectedCamera = 0; // set selected camera back to 0
+  trace = 0; // set trace back to 0
+  cameraTime = 0; // set camera time back to 0
+
+  clearAnomaly(); // clear anomalies
+
+  correctReports = 0; // clear correct reports
+  incorrectReports = 0; // clear incorrect reports
+  missedReports = 0; // clear missed reports
+
+  shiftTime = 120; // reset shift time
+  gameState = "playing"; // set game state back to "playing"
+
+}
+
+function getRestartButton () // restart button function
+{
+
+  return {
+
+    x: width * 0.35,
+    y: height * 0.75,
+    w: width * 0.30,
+    h: height * 0.08 // returns an object with x, y, width, and height properties for the restart button
+
+  }
+
+}
+
+function drawStartScreen() // draw start screen function
+{
+
+  background(15);
+
+  // game title
+
+  fill(240); // set fill
+  textAlign(CENTER, CENTER); // set text alignment
+  textSize(width * 0.045); // set text size
+
+  text("RETURN FEED", width * 0.5, height * 0.2); // draw title
+
+  // security shift number
+
+  fill (180, 40, 40); // set fill
+  textSize(width * 0.02); // set text size
+
+  text("SECURITY SHIFT 04", width * 0.5, height * 0.3); // draw security shift number
+
+  // instructions
+
+  fill(180); // set fill
+  textSize(width * 0.015); // set text size
+
+  text("Monitor the facility.", width * 0.5, height * 0.43);
+  text("Report any anomalies.", width * 0.5, height * 0.48);
+  text("Avoid prolonged observation.", width * 0.5, height * 0.53);
+  text("Do not allow TRACE to reach 100%", width * 0.5, height * 0.58);
+
+  // draw start button
+
+  let startButton = getRestartButton();
+
+  fill (130, 40, 40); // set fill
+
+  rect(startButton.x, startButton.y,
+       startButton.w, startButton.h); // draw start button
+
+  fill(240); // set fill
+  textSize(width * 0.015) // set text size
+
+  text("BEGIN SHIFT", 
+       startButton.x + startButton.w / 2,
+       startButton.y + startButton.h / 2);
+       
 }
 
 function windowResized() // window resize function 
