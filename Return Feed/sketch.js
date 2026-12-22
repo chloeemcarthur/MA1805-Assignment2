@@ -15,9 +15,9 @@ let correctReports = 0; // number of correct anomaly reports, starts at 0
 let incorrectReports = 0; // number of incorrect anomaly reports, starts at 0 
 let missedReports = 0; // number of missed anomaly reports, starts at 0
 let shiftTime = 120; // length of the security shift in seconds, set to 120 seconds
-let gameState = "start"; // game state variable, starts as "playing"
-let roomImages = [];
-let anomalyImages = [];
+let gameState = "start"; // game state variable, starts as "start"
+let roomImages = []; // array containing normal room images
+let anomalyImages = []; // array containing anomalous room images
 let reportFeedback = "AWAITING REPORT"; // latest anomaly report status
 let operatorImage; // image displayed when the operator is detected
 
@@ -26,17 +26,17 @@ function preload() // preload function
 
   // load normal room images 
   
-  roomImages[0] = loadImage("assets/corridor.png") // load normal corridor image
-  roomImages[1] = loadImage("assets/storage.png") // load normal storage image
-  roomImages[2] = loadImage("assets/dormitory.png") // load normal dormitory image
+  roomImages[0] = loadImage("assets/corridor.png"); // load normal corridor image
+  roomImages[1] = loadImage("assets/storage.png"); // load normal storage image
+  roomImages[2] = loadImage("assets/dormitory.png"); // load normal dormitory image
 
   // load anomalous room images
 
-  anomalyImages[0] = loadImage("assets/corridor_anomaly.png") // load anomalous corridor image
-  anomalyImages[1] = loadImage("assets/storage_anomaly.png") // load anomalous storage image
-  anomalyImages[2] = loadImage("assets/dormitory_anomaly.png") // load anomalous dormitory image
+  anomalyImages[0] = loadImage("assets/corridor_anomaly.png"); // load anomalous corridor image
+  anomalyImages[1] = loadImage("assets/storage_anomaly.png"); // load anomalous storage image
+  anomalyImages[2] = loadImage("assets/dormitory_anomaly.png"); // load anomalous dormitory image
 
-  // loaad operator image
+  // load operator image
 
   operatorImage = loadImage("assets/operator.png");
 
@@ -141,7 +141,7 @@ function draw() // draw function
 
   } // end of else if statement
 
-  background(15, 15, 15); // set background colour
+  background(15); // set background colour
 
   // game title
   
@@ -244,7 +244,7 @@ function draw() // draw function
 
   // display latest report status
 
-  fill (180); // set fill
+  fill(180); // set fill
   textSize(width * 0.012); // set text size
   textAlign(LEFT, TOP);
 
@@ -364,7 +364,7 @@ function mousePressed() // mouse pressed function
         mouseY < button.y + button.h) // if the mouse is within the camera button's boundaries
     {
         
-        switchCamera(i); // set selected camera to the clicked button's index
+    switchCamera(i); // set selected camera to the clicked button's index
 
     } // end of if statement
 
@@ -458,7 +458,7 @@ function reportAnomaly() // report anomaly function
 function drawEnding() // draw ending function
 {
 
-  background(15, 15, 15); // set background colour
+  background(15); // set background colour
   textAlign(CENTER, CENTER); // set text alignment
 
   // detection ending
@@ -466,7 +466,7 @@ function drawEnding() // draw ending function
   if (gameState === "detected") // game state is "detected"
   {
 
-    fill(180, 40, 40) // set fill
+    fill(180, 40, 40); // set fill
     textSize(width * 0.035); // set text size
 
     text("OPERATOR IDENTIFIED",
@@ -476,7 +476,7 @@ function drawEnding() // draw ending function
     textSize(width * 0.015); // set text size
 
     text("TRACE: 100% | FEED: OPERATOR",
-         width * 0.5, height * 0.17) // draw text
+         width * 0.5, height * 0.17); // draw text
 
     // display the operator surveillance image
 
@@ -501,13 +501,13 @@ function drawEnding() // draw ending function
   {
 
     fill(240); // set fill
-    textSize(width * 0.035) // set text size
+    textSize(width * 0.035); // set text size
 
     text("SHIFT COMPLETE",
           width * 0.5, height * 0.2); // draw shift complete text
 
     fill(180); // set fill
-    textSize(width * 0.035);
+    textSize(width * 0.015);
 
     text("SECURITY SHIFT 04 - TERMINATED",
          width * 0.5, height * 0.3); // draw text
@@ -549,7 +549,7 @@ function restartGame() // restart game function
   selectedCamera = 0; // set selected camera back to 0
   trace = 0; // set trace back to 0
   cameraTime = 0; // set camera time back to 0
-  reportFeedback = "AWAITING REPORT" // reset feedback report
+  reportFeedback = "AWAITING REPORT"; // reset feedback report
 
   clearAnomaly(); // clear anomalies
 
@@ -562,7 +562,7 @@ function restartGame() // restart game function
 
 } // end of restartGame
 
-function getShiftButton () // restart button function
+function getShiftButton() // start and restart button function
 {
 
   return {
@@ -572,11 +572,11 @@ function getShiftButton () // restart button function
     w: width * 0.30,
     h: height * 0.08 // returns an object with x, y, width, and height properties for the restart button
 
-  } // end of return
+  }; // end of return
 
 } // end of getShiftButton
 
-function drawCameraFeed()
+function drawCameraFeed() // draw camera feed dunction
 {
 
   // select the normal image by default
@@ -613,7 +613,7 @@ function drawStartScreen() // draw start screen function
 
   // security shift number
 
-  fill (180, 40, 40); // set fill
+  fill(180, 40, 40); // set fill
   textSize(width * 0.02); // set text size
 
   text("SECURITY SHIFT 04", width * 0.5, height * 0.3); // draw security shift number
@@ -626,19 +626,19 @@ function drawStartScreen() // draw start screen function
   text("Monitor the facility.", width * 0.5, height * 0.43);
   text("Report any anomalies.", width * 0.5, height * 0.48);
   text("Avoid prolonged observation.", width * 0.5, height * 0.53);
-  text("Do not allow TRACE to reach 100%", width * 0.5, height * 0.58);
+  text("Do not allow TRACE to reach 100%.", width * 0.5, height * 0.58);
 
   // draw start button
 
   let startButton = getShiftButton();
 
-  fill (130, 40, 40); // set fill
+  fill(130, 40, 40); // set fill
 
   rect(startButton.x, startButton.y,
        startButton.w, startButton.h); // draw start button
 
   fill(240); // set fill
-  textSize(width * 0.015) // set text size
+  textSize(width * 0.015); // set text size
 
   text("BEGIN SHIFT", 
        startButton.x + startButton.w / 2,
