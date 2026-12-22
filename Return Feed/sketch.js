@@ -16,14 +16,40 @@ let incorrectReports = 0; // number of incorrect anomaly reports, starts at 0
 let missedReports = 0; // number of missed anomaly reports, starts at 0
 let shiftTime = 120; // length of the security shift in seconds, set to 120 seconds
 let gameState = "start"; // game state variable, starts as "playing"
+let roomImages = [];
+let anomalyImages = [];
+let reportFeedback = "AWAITING REPORT"; // latest anomaly report status
+let operatorImage; // image displayed when the operator is detected
+
+function preload() // preload function
+{
+
+  // load normal room images 
+  
+  roomImages[0] = loadImage("assets/corridor.png") // load normal corridor image
+  roomImages[1] = loadImage("assets/storage.png") // load normal storage image
+  roomImages[2] = loadImage("assets/dormitory.png") // load normal dormitory image
+
+  // load anomalous room images
+
+  anomalyImages[0] = loadImage("assets/corridor_anomaly.png") // load anomalous corridor image
+  anomalyImages[1] = loadImage("assets/storage_anomaly.png") // load anomalous storage image
+  anomalyImages[2] = loadImage("assets/dormitory_anomaly.png") // load anomalous dormitory image
+
+  // loaad operator image
+
+  operatorImage = loadImage("assets/operator.png");
+
+} // end of preload
 
 function setup() // setup function
 { 
   
   createCanvas(windowWidth, windowHeight); // create canvas
   textFont("monospace"); // set font
+  noSmooth(); // prevent image smoothing on pixel art
 
-}
+} // end of setup
 
 function draw() // draw function
 { 
@@ -36,7 +62,7 @@ function draw() // draw function
     drawStartScreen(); // draw start screen
     return; // terminate this function
 
-  }
+  } // end of if statement
 
   // check if the game is over
 
@@ -46,7 +72,7 @@ function draw() // draw function
     drawEnding(); // draw the ending screen
     return; // exit the draw function
 
-  }
+  } // end of if statement
 
   // calculate the time spent watching the current camera
 
@@ -59,7 +85,7 @@ function draw() // draw function
 
     trace += traceRate * (deltaTime / 1000); // increment trace according to elapsed time
 
-  }
+  } // end of if statement
 
   // calculate time until the next anomaly
 
@@ -72,7 +98,7 @@ function draw() // draw function
 
     spawnAnomaly(); // spawn an anomaly
 
-  }
+  } // end of if statement
 
   // check if an active anomaly has been missed
 
@@ -81,12 +107,13 @@ function draw() // draw function
 
     missedReports++; // increment missed reports
     trace += 25; // increase trace by 25%
+    reportFeedback = "ANOMALY MISSED"; // give feedback
 
     clearAnomaly(); // clear the anomaly
 
     console.log("Anomaly missed! Total missed reports: " + missedReports); // log missed report to console
 
-  }
+  } // end of if statement
 
   trace = constrain(trace, 0, 100); // constrain trace between 0 and 100
 
@@ -103,7 +130,7 @@ function draw() // draw function
 
     gameState = "detected"; // set game state to "detected"
 
-  }
+  } // end of if statement
 
   // check if the player has completed their shift
 
@@ -112,7 +139,7 @@ function draw() // draw function
 
     gameState = "complete"; // set game state to "complete"
 
-  }
+  } // end of else if statement
 
   background(15, 15, 15); // set background colour
 
@@ -156,6 +183,8 @@ function draw() // draw function
   fill(40, 40, 40); // set fill colour
   rect(width * 0.27, height * 0.15, width * 0.71, height * 0.62); // draw camera feed area
 
+  drawCameraFeed();
+
   // current camera name
 
   fill(240); // set fill colour
@@ -174,14 +203,14 @@ function draw() // draw function
     
       fill(130, 40, 40); // set fill colour for selected button
 
-    }
+    } // end of if statement
 
     else // if button is not selected
     {
 
       fill(50, 50, 50); // set fill colour for unselected button
 
-    }
+    } // end of else statement
 
     rect(button.x, button.y, button.w, button.h); // draw camera button
 
@@ -193,7 +222,7 @@ function draw() // draw function
       button.x + button.w / 2, 
       button.y + button.h / 2); // draw room name text
 
-  }
+  } // end of for loop
 
   // trace meter text
 
@@ -213,6 +242,15 @@ function draw() // draw function
   rect(width * 0.04, height * 0.77,
         width * 0.19 * (trace / 100), height * 0.035); // draw trace meter foreground
 
+  // display latest report status
+
+  fill (180); // set fill
+  textSize(width * 0.012); // set text size
+  textAlign(LEFT, TOP);
+
+  text("STATUS:", width * 0.04, height * 0.84);
+  text(reportFeedback, width * 0.04, height * 0.88);
+
   // report anomaly button
 
   let reportButton = getReportButton(); // get report button
@@ -229,7 +267,7 @@ function draw() // draw function
        reportButton.x + reportButton.w / 2, 
        reportButton.y + reportButton.h / 2); // draw report button text
   
-}
+} // end of draw
 
 function keyPressed() // key pressed function
 { 
@@ -239,7 +277,7 @@ function keyPressed() // key pressed function
 
     return; // terminate this function
 
-  }
+  } // end of if statement
 
 
   if (key === "1") // if key 1 is pressed
@@ -247,23 +285,23 @@ function keyPressed() // key pressed function
 
     switchCamera(0); // set selected camera to corridor
 
-  } 
+  } // end of if statement
   
   else if (key === "2") // if key 2 is pressed
   { 
     
     switchCamera(1); // set selected camera to storage
 
-  }
+  } // end of else if statement
 
   else if (key === "3") // if key 3 is pressed
   { 
     
     switchCamera(2); // set selected camera to dormitory
 
-  }
+  } // end of else if statement
 
-}
+} // end of keyPressed
 
 function getCameraButton(i) // get camera button function
 { 
@@ -275,9 +313,9 @@ function getCameraButton(i) // get camera button function
     w: width * 0.19,
     h: height * 0.075 // returns an object with x, y, width, and height properties for the camera button
 
-  };
+  }; // end of return
 
-}
+} // end of getCameraButton
 
 function getReportButton() // get report button function
 {
@@ -289,9 +327,9 @@ function getReportButton() // get report button function
     w: width * 0.71,
     h: height * 0.14 // returns an object with x, y, width, and height properties for the report button
 
-  };
+  }; // end of return
 
-}
+} // end of getReportButton
 
 function mousePressed() // mouse pressed function
 {
@@ -299,7 +337,7 @@ function mousePressed() // mouse pressed function
   if (gameState !== "playing") // if game state is not "playing"
   {
 
-    let restartButton = getRestartButton();
+    let restartButton = getShiftButton();
 
     if (mouseX > restartButton.x &&
         mouseX < restartButton.x + restartButton.w &&
@@ -309,11 +347,11 @@ function mousePressed() // mouse pressed function
       
       restartGame(); // restart the game
 
-    }
+    } // end of if statement
 
     return; // terminate this function
 
-  }
+  } // end of if statement
 
   for (let i = 0; i < rooms.length; i++) // loop through rooms array
   {
@@ -328,9 +366,9 @@ function mousePressed() // mouse pressed function
         
         switchCamera(i); // set selected camera to the clicked button's index
 
-    }
+    } // end of if statement
 
-  }
+  } // end of for loop
 
   let reportButton = getReportButton(); // get report button
 
@@ -342,8 +380,9 @@ function mousePressed() // mouse pressed function
 
     reportAnomaly(); // report anomaly 
 
-  }
-}
+  } // end of if statement
+
+} // end of mousePressed
 
 function switchCamera(i) // switch camera function
 {
@@ -356,9 +395,9 @@ function switchCamera(i) // switch camera function
     selectedCamera = i; // set selected camera to the clicked button's index
     cameraTime = 0; // reset camera time to 0
 
-  }
+  } // end of if statement
 
-}
+} // end of switchCamera
 
 function spawnAnomaly() // spawn anomaly function
 {
@@ -368,7 +407,7 @@ function spawnAnomaly() // spawn anomaly function
   anomalyTime = 0; // reset anomaly time to 0 
   console.log("Anomaly detected in: " + rooms[anomalyRoom]); // log anomaly detection to console
 
-}
+} // end of spawnAnomaly
 
 function clearAnomaly() // clear anomaly function
 {
@@ -377,7 +416,7 @@ function clearAnomaly() // clear anomaly function
   anomalyRoom = -1; // reset anomaly room to -1 (no anomaly)
   anomalyTime = 0; // reset anomaly time to 0
 
-}
+} // end of clearAnomaly
 
 function reportAnomaly() // report anomaly function
 {
@@ -389,19 +428,21 @@ function reportAnomaly() // report anomaly function
 
     correctReports++; // increment correct reports
     trace -= 12; // decrease trace by 12%
+    reportFeedback = "REPORT ACCEPTED"; // give feedback
     clearAnomaly(); // clear the anomaly
 
     console.log("Correct anomaly report! Total correct reports: " + correctReports); // log correct report to console
 
-  }
+  } // end of if statement
 
   else
   {
 
     incorrectReports++; // increment incorrect reports
     trace += 20; // increase trace by 20%
+    reportFeedback = "REPORT REJECTED"; // give feedback
 
-  }
+  } // end of else statement
 
   trace = constrain(trace, 0, 100); // constrains trace to between 0 and 100
 
@@ -410,56 +451,97 @@ function reportAnomaly() // report anomaly function
 
     gameState = "detected"; // set game state to "detected"
 
-  }
+  } // end of if statement
 
-}
+} // end of reportAnomaly
 
 function drawEnding() // draw ending function
 {
 
   background(15, 15, 15); // set background colour
-
   textAlign(CENTER, CENTER); // set text alignment
-  textSize(width * 0.035); // set text size
 
-  if (gameState === "detected") // if game state is "detected"
+  // detection ending
+
+  if (gameState === "detected") // game state is "detected"
   {
 
-    fill(180, 40, 40); // set fill
+    fill(180, 40, 40) // set fill
+    textSize(width * 0.035); // set text size
 
-    text("OPERATOR IDENTIFIED", 
-          width * 0.5, height * 0.4); // bad ending text
-          
-  }
+    text("OPERATOR IDENTIFIED",
+         width * 0.5, height * 0.1); // draw operator identified text
+    
+    fill(180); // set fill
+    textSize(width * 0.015); // set text size
 
-  else if (gameState === "complete") // if game state is "complete"
-  {
+    text("TRACE: 100% | FEED: OPERATOR",
+         width * 0.5, height * 0.17) // draw text
+
+    // display the operator surveillance image
+
+    image(operatorImage, width * 0.32, height * 0.22,
+          width * 0.36, height * 0.36);
+
+    // reveal that the operator was also being observed
 
     fill(240); // set fill
 
-    text("SHIFT COMPLETE",
-          width * 0.5, height * 0.4); // good ending text
+    text("Your activity has been recorded.", 
+          width * 0.5, height * 0.63);
 
-  }
+    text("Observation is reciprocal.",
+          width * 0.5, height * 0.68);
+
+  } // end of if statement
+
+  // successful ending
+
+  else if (gameState === "complete") // otherwise, if game state is "complete"
+  {
+
+    fill(240); // set fill
+    textSize(width * 0.035) // set text size
+
+    text("SHIFT COMPLETE",
+          width * 0.5, height * 0.2); // draw shift complete text
+
+    fill(180); // set fill
+    textSize(width * 0.035);
+
+    text("SECURITY SHIFT 04 - TERMINATED",
+         width * 0.5, height * 0.3); // draw text
+
+    text("Your duties have been completed.",
+         width * 0.5, height * 0.43); // draw text
+    
+    text("Your session has ended.",
+         width * 0.5, height * 0.48); // draw text
+
+    fill(180, 40, 40); // set fill
+
+    text("Observation continues.", 
+         width * 0.5, height * 0.58);
+         
+  } // end of else if statement
 
   // draw restart button
 
-  let restartButton = getRestartButton(); 
+  let restartButton = getShiftButton();
 
   fill(130, 40, 40); // set fill
 
   rect(restartButton.x, restartButton.y,
        restartButton.w, restartButton.h); // draw restart button
-  
-  fill(240) // set fill
-  textSize(width * 0.015);
-  textAlign(CENTER,CENTER);
+
+  fill(240); // set fill
+  textSize(width * 0.015); // set text size
 
   text("RESTART SHIFT",
-        restartButton.x + restartButton.w / 2,
-        restartButton.y + restartButton.h / 2);
+       restartButton.x + restartButton.w / 2, 
+       restartButton.y + restartButton.h / 2);
 
-}
+} // end of drawEnding
 
 function restartGame() // restart game function
 {
@@ -467,6 +549,7 @@ function restartGame() // restart game function
   selectedCamera = 0; // set selected camera back to 0
   trace = 0; // set trace back to 0
   cameraTime = 0; // set camera time back to 0
+  reportFeedback = "AWAITING REPORT" // reset feedback report
 
   clearAnomaly(); // clear anomalies
 
@@ -477,9 +560,9 @@ function restartGame() // restart game function
   shiftTime = 120; // reset shift time
   gameState = "playing"; // set game state back to "playing"
 
-}
+} // end of restartGame
 
-function getRestartButton () // restart button function
+function getShiftButton () // restart button function
 {
 
   return {
@@ -489,9 +572,31 @@ function getRestartButton () // restart button function
     w: width * 0.30,
     h: height * 0.08 // returns an object with x, y, width, and height properties for the restart button
 
-  }
+  } // end of return
 
-}
+} // end of getShiftButton
+
+function drawCameraFeed()
+{
+
+  // select the normal image by default
+
+  let feedImage = roomImages[selectedCamera];
+
+  // display the anomaly image if an anomaly is present
+
+  if (anomalyActive === true && selectedCamera === anomalyRoom) // if anomaly is active in the selected room
+  {
+
+    feedImage = anomalyImages[selectedCamera];
+
+  } // end of if statement
+  // draw the selected camera image
+
+  image(feedImage, width * 0.27, height * 0.22,
+        width * 0.71, height * 0.55);
+
+} // end of drawCameraFeed
 
 function drawStartScreen() // draw start screen function
 {
@@ -525,7 +630,7 @@ function drawStartScreen() // draw start screen function
 
   // draw start button
 
-  let startButton = getRestartButton();
+  let startButton = getShiftButton();
 
   fill (130, 40, 40); // set fill
 
@@ -539,11 +644,11 @@ function drawStartScreen() // draw start screen function
        startButton.x + startButton.w / 2,
        startButton.y + startButton.h / 2);
        
-}
+} // end of drawStartScreen
 
 function windowResized() // window resize function 
 { 
 
   resizeCanvas(windowWidth, windowHeight); // resize canvas
 
-}
+} // end of windowResized
